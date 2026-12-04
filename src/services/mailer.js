@@ -15,7 +15,13 @@ if (config.mail.enabled) {
     host: config.mail.host,
     port: config.mail.port,
     secure: config.mail.secure,
-    auth: { user: config.mail.user, pass: config.mail.pass }
+    auth: { user: config.mail.user, pass: config.mail.pass },
+    // 显式设置超时：Render 等平台的免费实例会封锁出站 SMTP 端口（25/465/587），
+    // 且封锁方式是静默丢包，若不设超时，请求会一直挂到默认的 120 秒才失败。
+    // 这里让失败在 10 秒内暴露，邮件随即降级写入本地发件箱，不影响下单流程。
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000
   });
 }
 

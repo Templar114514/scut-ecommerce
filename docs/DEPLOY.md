@@ -53,27 +53,54 @@ Web Service connected
 首次启动时，服务检测到数据库为空，会自动写入种子数据（4 个用户、12 个商品、8 笔历史订单），
 因此打开网页就能看到完整的商品列表与统计报表。
 
-### 步骤 4：配置环境变量（可选，配置真实邮件）
+### 步骤 4：配置环境变量
 
 在 Render 控制台的 **Environment** 页面添加：
 
 | Key | Value | 说明 |
 | --- | ----- | ---- |
-| `SITE_URL` | `https://scut-ecommerce.onrender.com` | 邮件正文中的站点链接 |
-| `SMTP_HOST` | `smtp.qq.com` | QQ 邮箱；163 邮箱为 `smtp.163.com` |
-| `SMTP_PORT` | `465` | 465 端口需加密，填 `true` |
-| `SMTP_SECURE` | `true` | 使用 SSL/TLS |
-| `SMTP_USER` | 你的邮箱地址 | 发件账号 |
-| `SMTP_PASS` | **SMTP 授权码** | 不是登录密码，需在邮箱设置中开启 |
-| `MAIL_FROM` | 你的邮箱地址 | 发件人显示地址 |
+| `SITE_URL` | `https://scut-ecommerce.onrender.com` | 邮件正文中的站点链接（改成实际域名） |
+| `SESSION_SECRET` | 平台已自动生成 | 会话密钥，Blueprint 中 `generateValue: true` |
+| `DB_FILE` | `/opt/render/project/src/data/shop.db` | 业务数据库路径 |
 
-保存后 Render 会自动重新部署。
+> `SITE_URL` 与 `SESSION_SECRET` 在 Blueprint 中已声明（`SESSION_SECRET` 由平台随机生成），
+> 只有 `SITE_URL` 需要部署成功后手动填一次。
+
+### 关于邮件发送的重要限制（务必阅读）
+
+**Render 免费实例会封锁出站 SMTP 端口 25、465、587**（2025-09-26 起全区域生效；
+付费实例只封锁 25）。封锁方式是**静默丢包**，因此：
+
+- 配置了 `SMTP_*` 环境变量后，邮件**不会**真正发出去，请求会一直等到超时；
+- 本项目为此做了两点处理：
+  1. nodemailer 显式设置了 10 秒连接超时（`src/services/mailer.js`），失败会快速暴露；
+  2. 发送失败时自动把邮件写入 `mail_outbox` 表并标记为 `failed: ...`，
+     **下单流程本身不受影响**，后台 `/admin/mail` 仍能看到邮件内容。
+
+因此在 Render 免费实例上，**请不要配置 `SMTP_*` 环境变量**，
+让系统运行在「离线发件箱」模式即可 —— 下单后到 `/admin/mail` 查看订单确认邮件，
+功能演示完全正常。
+
+若确实需要真实邮件，有三条路：
+
+1. **升级到 Render 付费实例**（`plan: starter` 等），此时 465 / 587 端口可用，
+   只需在 Environment 中补上 `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` /
+   `SMTP_USER` / `SMTP_PASS` / `MAIL_FROM`；
+2. **改用 HTTPS 邮件 API**（Resend / SendGrid / Postmark / Brevo 等，走 443 端口，任何套餐都不受限），
+   需要改写 `src/services/mailer.js` 中的 transporter 创建逻辑；
+3. **部署到自己的云服务器**（见方案三），此时 SMTP 端口不受平台限制，
+   按方案三配置 `.env` 即可真实发信。
 
 ### 步骤 5：验证部署
 
-浏览器访问 `https://scut-ecommerce.onrender.com`，用 `admin / admin123` 登录后台，
-使用 `alice / user123` 登录顾客端完成一次下单，
-到 `/admin/mail` 查看订单确认邮件。
+浏览器访问 `https://scut-ecommerce.onrender.com`（若 `scut-ecommerce` 这个服务名已被占用，
+平台会分配 `https://scut-ecommerce-xxxx.onrender.com` 形式的地址，以控制台显示的为准），
+用 `admin / admin123` 登录后台，使用 `alice / user123` 登录顾客端完成一次下单，
+再到 `/admin/mail` 查看订单确认邮件。
+
+> **免费实例的休眠机制**：Render 免费实例在 15 分钟无访问后会休眠，
+> 下次访问需要等待约 1 分钟完成冷启动才会返回页面。
+> 课堂演示前最好提前访问一次把实例唤醒。
 
 ### 关于数据持久化（重要）
 

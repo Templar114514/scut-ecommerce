@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    width: 1180px; margin: 0; padding: 26px 30px 30px;
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    background: #fff; color: #2c3e50;
+  }
+  h1 { font-size: 22px; text-align: center; margin: 0 0 6px; color: #c0392b; }
+  .sub { text-align: center; color: #7f8c8d; font-size: 13px; margin-bottom: 20px; }
+
+  .layer { border: 2px solid #dfe4ea; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+  .layer-title { font-size: 13px; font-weight: bold; color: #7f8c8d; margin-bottom: 9px; letter-spacing: 1px; }
+  .row { display: flex; gap: 12px; }
+  .box {
+    flex: 1; border-radius: 8px; padding: 10px 12px; text-align: center;
+    font-size: 13px; line-height: 1.5; border: 1px solid transparent;
+  }
+  .box b { display: block; font-size: 14px; margin-bottom: 3px; }
+  .box span { font-size: 12px; opacity: .85; }
+
+  .l1 { background: #eaf4fb; border-color: #bcdcf2; }
+  .l1 .box { background: #ffffff; border-color: #bcdcf2; color: #1b6ca8; }
+  .l2 { background: #fdf1ef; border-color: #f3c9c2; }
+  .l2 .box { background: #ffffff; border-color: #f3c9c2; color: #c0392b; }
+  .l3 { background: #f0f9f2; border-color: #c3e6d0; }
+  .l3 .box { background: #ffffff; border-color: #c3e6d0; color: #1e8449; }
+  .l4 { background: #f5f1fb; border-color: #ddd0ee; }
+  .l4 .box { background: #ffffff; border-color: #ddd0ee; color: #6c3483; }
+  .l5 { background: #fdf7e6; border-color: #f0dfae; }
+  .l5 .box { background: #ffffff; border-color: #f0dfae; color: #b9770e; }
+
+  .arrow { text-align: center; color: #95a5a6; font-size: 18px; line-height: 1; margin: 2px 0 6px; }
+
+  .side { display: flex; gap: 12px; margin-top: 14px; }
+  .side .layer { flex: 1; margin-bottom: 0; }
+
+  .legend { margin-top: 16px; font-size: 12.5px; color: #555; line-height: 1.9; }
+  .legend b { color: #c0392b; }
+</style>
+</head>
+<body>
+  <h1>电子商务网站系统总体架构</h1>
+  <div class="sub">Node.js + Express + SQLite 　分层架构（表示层 / 路由层 / 业务层 / 数据访问层）</div>
+
+  <div class="layer l1">
+    <div class="layer-title">① 表示层（浏览器端，EJS 服务端渲染 + 原生 CSS）</div>
+    <div class="row">
+      <div class="box"><b>顾客端页面</b><span>首页 / 商品列表与查询<br>商品详情 / 购物车 / 结算</span></div>
+      <div class="box"><b>订单与账户</b><span>注册 / 登录 / 注销<br>我的订单 / 订单详情</span></div>
+      <div class="box"><b>销售后台页面</b><span>销售看板 / 商品管理<br>订单管理 / 客户管理</span></div>
+      <div class="box"><b>静态资源</b><span>本地 CSS / SVG 图片<br>上传商品图片</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼　HTTP 请求（表单提交 / 页面跳转）　　▲　EJS 模板渲染</div>
+
+  <div class="layer l2">
+    <div class="layer-title">② 路由层（Express Router，4 个路由模块）</div>
+    <div class="row">
+      <div class="box"><b>routes/auth.js</b><span>注册 / 登录 / 注销<br>bcrypt 密码校验</span></div>
+      <div class="box"><b>routes/shop.js</b><span>商品列表与查询 / 详情<br>购物车 / 结算下单</span></div>
+      <div class="box"><b>routes/order.js</b><span>订单列表 / 详情<br>确认收货</span></div>
+      <div class="box"><b>routes/admin.js</b><span>看板统计 / 商品 CRUD<br>订单处理 / 客户与日志</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+
+  <div class="layer l3">
+    <div class="layer-title">③ 业务层与中间件</div>
+    <div class="row">
+      <div class="box"><b>services/order.js</b><span>事务下单：写订单 + 扣库存<br>+ 记购买日志 + 清购物车</span></div>
+      <div class="box"><b>services/mailer.js</b><span>订单确认邮件模板<br>SMTP 发送 / 离线发件箱降级</span></div>
+      <div class="box"><b>middleware/auth.js</b><span>注入当前用户<br>requireLogin / requireAdmin</span></div>
+      <div class="box"><b>middleware/session-store.js</b><span>会话持久化到 SQLite<br>自研 Store，无需原生依赖</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+
+  <div class="layer l4">
+    <div class="layer-title">④ 数据访问层</div>
+    <div class="row">
+      <div class="box"><b>db/driver.js</b><span>SQLite 驱动适配层<br>参数绑定 / 事务 / 失效锁清理</span></div>
+      <div class="box"><b>db/index.js</b><span>连接与建表 / 常用查询<br>transaction() 事务封装</span></div>
+      <div class="box"><b>SQL 语句</b><span>8 张数据表<br>索引优化查询</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+
+  <div class="layer l5">
+    <div class="layer-title">⑤ 数据存储与外部服务</div>
+    <div class="row">
+      <div class="box"><b>data/shop.db</b><span>SQLite 主数据库<br>用户/商品/订单/日志</span></div>
+      <div class="box"><b>data/sessions.db</b><span>会话数据<br>登录状态持久化</span></div>
+      <div class="box"><b>public/uploads</b><span>后台上传的商品图片</span></div>
+      <div class="box"><b>SMTP 邮件服务器</b><span>订单确认 / 发货通知<br>未配置时写本地发件箱</span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <b>数据流向：</b>浏览器提交表单 → Express 路由完成参数校验与权限判断 → 业务层在<b>事务</b>中写入订单、扣减库存、记录顾客行为日志 →
+    提交成功后由邮件服务发送订单确认邮件 → 销售后台通过聚合查询生成统计报表，并可查看每位顾客的浏览 / 购买日志。
+  </div>
+</body>
+</html>

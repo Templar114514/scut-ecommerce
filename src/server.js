@@ -33,7 +33,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 // 会话：会话数据存入 SQLite，重启服务登录状态不丢失
 app.use(
   session({
-    store: new SqliteSessionStore(path.join(__dirname, '..', 'data', 'sessions.db')),
+    store: new SqliteSessionStore(config.sessionDbFile),
     secret: config.sessionSecret,
     resave: false,
     saveUninitialized: false,

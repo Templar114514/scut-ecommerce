@@ -9,6 +9,7 @@ services:
     runtime: node
     plan: free
     region: singapore
+    branch: main
     buildCommand: npm install --omit=dev --no-audit --no-fund
     startCommand: node src/server.js
     healthCheckPath: /
@@ -27,7 +28,11 @@ services:
       # 站点地址，部署成功后改成实际域名（用于邮件中的链接）
       - key: SITE_URL
         sync: false
-      # —— 邮件服务（可选，配置后订单确认邮件会真实发送）——
+      # —— 邮件服务（可选）——
+      # 注意：Render 免费实例会封锁出站 SMTP 端口 25/465/587，配置后邮件无法真正发出
+      # （会超时后自动降级写入本地发件箱，下单流程本身不受影响）。
+      # 因此免费实例请保持下面几项不配置，系统运行在「离线发件箱」模式，
+      # 后台 /admin/mail 仍可查看订单确认邮件；升级付费实例后取消注释即可真实发信。
       # - key: SMTP_HOST
       #   sync: false
       # - key: SMTP_PORT

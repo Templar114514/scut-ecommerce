@@ -17,6 +17,9 @@ const config = {
   // SQLite 数据库文件位置
   dbFile: process.env.DB_FILE || path.join(__dirname, '..', 'data', 'shop.db'),
 
+  // 会话数据库文件位置（与业务库分开存放，便于备份，也便于测试时隔离）
+  sessionDbFile: process.env.SESSION_DB_FILE || path.join(__dirname, '..', 'data', 'sessions.db'),
+
   // 站点信息
   siteName: process.env.SITE_NAME || 'SCUT 网上商城',
   siteUrl: process.env.SITE_URL || `http://localhost:${process.env.PORT || 3000}`,
