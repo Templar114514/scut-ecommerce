@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">我的购物车</h2>
+
+  <% if (!items.length) { %>
+    <div class="card empty">
+      <div class="icon">🛒</div>
+      <p>购物车还是空的，快去挑选商品吧。</p>
+      <a class="btn" href="/products">去逛逛</a>
+    </div>
+  <% } else { %>
+    <div class="cart-layout">
+      <!-- 购物车条目 -->
+      <div class="card">
+        <div class="card-title"><span>商品清单</span><span style="font-weight:normal;font-size:13px;color:var(--gray)">共 <%= items.length %> 种商品</span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>商品</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% items.forEach(function (it) { %>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img src="<%= it.image || '/img/placeholder.svg' %>" style="width:52px;height:40px;object-fit:cover;border-radius:5px">
+                      <a href="/products/<%= it.product_id %>"><%= it.name %></a>
+                    </div>
+                  </td>
+                  <td>¥<%= it.price.toFixed(2) %></td>
+                  <td>
+                    <form method="post" action="/cart/update" style="display:flex;gap:6px">
+                      <input type="hidden" name="id" value="<%= it.id %>">
+                      <input class="qty-input" type="number" name="quantity" value="<%= it.quantity %>" min="0" max="<%= it.stock %>">
+                      <button class="btn sm gray" type="submit">更新</button>
+                    </form>
+                  </td>
+                  <td><b>¥<%= (it.price * it.quantity).toFixed(2) %></b></td>
+                  <td>
+                    <form method="post" action="/cart/remove">
+                      <input type="hidden" name="id" value="<%= it.id %>">
+                      <button class="btn sm ghost" type="submit">删除</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 结算栏 -->
+      <div class="card">
+        <div class="card-title">结算信息</div>
+        <div class="summary"><span>商品件数</span><span><%= items.reduce(function (s, i) { return s + i.quantity; }, 0) %> 件</span></div>
+        <div class="summary"><span>商品总额</span><span>¥<%= total.toFixed(2) %></span></div>
+        <div class="summary"><span>运费</span><span>免运费</span></div>
+        <div class="summary total"><span>应付金额</span><span class="price">¥<%= total.toFixed(2) %></span></div>
+        <a class="btn block" href="/checkout">去结算</a>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

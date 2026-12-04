@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+
+<div class="container">
+
+  <!-- 欢迎横幅 -->
+  <div class="card" style="background:linear-gradient(120deg,#fff5f0,#fff);border-left:5px solid var(--primary)">
+    <h2 style="margin:0 0 6px;font-size:22px">欢迎来到 <%= siteName %></h2>
+    <p style="margin:0;color:#666;max-width:760px">
+      本平台实现电子商务网站的完整业务流程：顾客可以注册登录、浏览与检索商品、加入购物车、结算下单并通过电子邮件收到订单确认；
+      销售人员可以管理商品目录、处理订单、查看销售统计报表与顾客浏览/购买日志。
+    </p>
+    <div class="btn-row" style="margin-top:14px">
+      <a class="btn" href="/products">开始选购</a>
+      <a class="btn ghost" href="/register">注册新账号</a>
+    </div>
+  </div>
+
+  <!-- 商品分类 -->
+  <div class="card">
+    <div class="card-title">商品分类</div>
+    <div class="chips">
+      <a class="chip" href="/products">全部</a>
+      <% categories.forEach(function (c) { %>
+        <a class="chip" href="/products?category=<%= encodeURIComponent(c) %>"><%= c %></a>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- 热销商品 -->
+  <div class="card">
+    <div class="card-title">
+      <span>热销商品</span>
+      <a href="/products?sort=sales" style="font-size:13px;font-weight:normal">查看更多 →</a>
+    </div>
+    <div class="grid">
+      <% hot.forEach(function (p) { %>
+        <div class="product">
+          <a href="/products/<%= p.id %>"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="<%= p.name %>"></a>
+          <div class="info">
+            <div class="cat"><%= p.category %></div>
+            <div class="name"><a href="/products/<%= p.id %>"><%= p.name %></a></div>
+            <div class="price">¥<%= p.price.toFixed(2) %></div>
+            <div class="foot">
+              <span class="sold">已售 <%= p.sales_count %> 件</span>
+              <a class="btn sm" href="/products/<%= p.id %>">查看</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- 最新上架 -->
+  <div class="card">
+    <div class="card-title">
+      <span>最新上架</span>
+      <a href="/products" style="font-size:13px;font-weight:normal">查看更多 →</a>
+    </div>
+    <div class="grid">
+      <% newest.forEach(function (p) { %>
+        <div class="product">
+          <a href="/products/<%= p.id %>"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="<%= p.name %>"></a>
+          <div class="info">
+            <div class="cat"><%= p.category %></div>
+            <div class="name"><a href="/products/<%= p.id %>"><%= p.name %></a></div>
+            <div class="price">¥<%= p.price.toFixed(2) %></div>
+            <div class="foot">
+              <span class="sold">库存 <%= p.stock %> 件</span>
+              <a class="btn sm" href="/products/<%= p.id %>">查看</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

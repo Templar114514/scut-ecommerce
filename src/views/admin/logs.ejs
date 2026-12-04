@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">顾客浏览 / 购买日志</h2>
+
+  <div class="tabs">
+    <a class="<%= type === 'view' ? 'active' : '' %>" href="/admin/logs?type=view">浏览日志（<%= viewLogs.length %>）</a>
+    <a class="<%= type === 'purchase' ? 'active' : '' %>" href="/admin/logs?type=purchase">购买日志（<%= purchaseLogs.length %>）</a>
+  </div>
+
+  <div class="card">
+    <% if (type === 'purchase') { %>
+      <div class="card-title"><span>购买日志（记录顾客实际购买的商品）</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>序号</th><th>顾客</th><th>商品</th><th>数量</th><th>单价</th><th>小计</th><th>订单号</th><th>购买时间</th></tr></thead>
+          <tbody>
+            <% purchaseLogs.forEach(function (l, i) { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><% if (l.user_id) { %><a href="/admin/customers/<%= l.user_id %>"><%= l.username %></a><% } else { %>游客<% } %></td>
+                <td><%= l.product_name %></td>
+                <td><%= l.quantity %></td>
+                <td>¥<%= Number(l.price).toFixed(2) %></td>
+                <td>¥<%= (l.price * l.quantity).toFixed(2) %></td>
+                <td><%= l.order_no %></td>
+                <td style="white-space:nowrap"><%= l.purchased_at %></td>
+              </tr>
+            <% }) %>
+            <% if (!purchaseLogs.length) { %><tr><td colspan="8" style="text-align:center;color:var(--gray);padding:30px">暂无购买日志</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="card-title"><span>浏览日志（记录顾客浏览过的商品）</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>序号</th><th>顾客</th><th>浏览的商品</th><th>浏览时间</th></tr></thead>
+          <tbody>
+            <% viewLogs.forEach(function (v, i) { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><% if (v.user_id) { %><a href="/admin/customers/<%= v.user_id %>"><%= v.username %></a><% } else { %><span style="color:var(--gray)">游客</span><% } %></td>
+                <td><a href="/products/<%= v.product_id %>"><%= v.product_name %></a></td>
+                <td style="white-space:nowrap"><%= v.viewed_at %></td>
+              </tr>
+            <% }) %>
+            <% if (!viewLogs.length) { %><tr><td colspan="4" style="text-align:center;color:var(--gray);padding:30px">暂无浏览日志</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

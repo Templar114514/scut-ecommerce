@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">订单结算</h2>
+
+  <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+  <div class="cart-layout">
+    <!-- 收货信息 -->
+    <div class="card">
+      <div class="card-title">收货信息</div>
+      <form method="post" action="/checkout">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="receiver">收货人 <span style="color:var(--primary)">*</span></label>
+            <input type="text" id="receiver" name="receiver" value="<%= form.receiver || '' %>" placeholder="请输入收货人姓名">
+          </div>
+          <div class="form-group">
+            <label for="phone">联系电话 <span style="color:var(--primary)">*</span></label>
+            <input type="tel" id="phone" name="phone" value="<%= form.phone || '' %>" placeholder="请输入手机号码">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="address">收货地址 <span style="color:var(--primary)">*</span></label>
+          <input type="text" id="address" name="address" value="<%= form.address || '' %>" placeholder="省/市/区 + 详细地址">
+        </div>
+        <div class="form-group">
+          <label for="payment_method">支付方式</label>
+          <select id="payment_method" name="payment_method">
+            <option value="货到付款" <%= form.payment_method === '货到付款' ? 'selected' : '' %>>货到付款</option>
+            <option value="微信支付" <%= form.payment_method === '微信支付' ? 'selected' : '' %>>微信支付</option>
+            <option value="支付宝" <%= form.payment_method === '支付宝' ? 'selected' : '' %>>支付宝</option>
+            <option value="银行卡" <%= form.payment_method === '银行卡' ? 'selected' : '' %>>银行卡</option>
+          </select>
+          <p class="hint">教学演示环境不接入真实支付网关，付款动作由系统自动完成。</p>
+        </div>
+        <button class="btn" type="submit">提交订单并付款</button>
+      </form>
+    </div>
+
+    <!-- 订单清单 -->
+    <div class="card">
+      <div class="card-title">订单商品</div>
+      <% items.forEach(function (it) { %>
+        <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+          <img src="<%= it.image || '/img/placeholder.svg' %>" style="width:44px;height:34px;object-fit:cover;border-radius:4px">
+          <div style="flex:1">
+            <div style="font-size:13px"><%= it.name %></div>
+            <div style="font-size:12px;color:var(--gray)">¥<%= it.price.toFixed(2) %> × <%= it.quantity %></div>
+          </div>
+          <div>¥<%= (it.price * it.quantity).toFixed(2) %></div>
+        </div>
+      <% }) %>
+      <div class="summary total"><span>应付金额</span><span class="price">¥<%= total.toFixed(2) %></span></div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

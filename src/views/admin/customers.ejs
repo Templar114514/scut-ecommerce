@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">客户管理</h2>
+
+  <div class="filter-bar">
+    <form class="search" method="get" action="/admin/customers">
+      <input type="text" name="q" value="<%= keyword %>" placeholder="按用户名 / 邮箱 / 电话搜索顾客…">
+      <button class="btn" type="submit">搜索</button>
+    </form>
+    <span style="color:var(--gray);font-size:13px">共 <%= customers.length %> 位顾客</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>顾客列表</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th style="width:60px">ID</th><th>用户名</th><th>邮箱</th><th>手机号</th><th>订单数</th><th>消费总额</th><th>浏览次数</th><th>注册时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <% customers.forEach(function (c) { %>
+            <tr>
+              <td><%= c.id %></td>
+              <td><b><%= c.username %></b></td>
+              <td><%= c.email %></td>
+              <td><%= c.phone || '-' %></td>
+              <td><%= c.order_count %></td>
+              <td><b>¥<%= Number(c.total_spent).toFixed(2) %></b></td>
+              <td><%= c.view_count %></td>
+              <td><%= c.created_at %></td>
+              <td><a class="btn sm ghost" href="/admin/customers/<%= c.id %>">行为详情</a></td>
+            </tr>
+          <% }) %>
+          <% if (!customers.length) { %>
+            <tr><td colspan="9" style="text-align:center;color:var(--gray);padding:30px">没有找到顾客</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

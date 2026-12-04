@@ -1,0 +1,33 @@
+{
+  "name": "scut-ecommerce",
+  "version": "1.0.0",
+  "description": "电子商务网站的设计、实现与在线部署（华南理工大学课程实验）",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "reset": "node src/db/seed.js --reset",
+    "test": "node test/smoke-test.js",
+    "test:all": "node test/run-all.js",
+    "screenshot": "node test/screenshot.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-sqlite3-wasm": "^0.8.61",
+    "nodemailer": "^6.9.14"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^22.15.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">邮件发件箱</h2>
+
+  <div class="card">
+    <div class="card-title">
+      <span>系统发出的邮件（最近 <%= mails.length %> 封）</span>
+      <span style="font-weight:normal;font-size:13px;color:var(--gray)">
+        未配置 SMTP 时邮件写入本地发件箱，配置 SMTP 后为真实发送记录
+      </span>
+    </div>
+
+    <% if (!mails.length) { %>
+      <div class="empty">还没有发出过邮件</div>
+    <% } else { %>
+      <% mails.forEach(function (m, i) { %>
+        <details style="border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px">
+          <summary style="cursor:pointer">
+            <b><%= m.subject %></b>
+            <span style="color:var(--gray);font-size:12px">
+              &nbsp;收件人：<%= m.to_email %> &nbsp;|&nbsp; <%= m.created_at %>
+              &nbsp;|&nbsp; <span class="tag <%= m.status === 'sent' ? 'ok' : 'warn' %>"><%= m.status %></span>
+            </span>
+          </summary>
+          <pre style="white-space:pre-wrap;word-break:break-word;background:#fafafa;padding:12px;border-radius:6px;margin-top:10px;font-size:13px;font-family:inherit"><%= m.body %></pre>
+        </details>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">订单管理</h2>
+
+  <div class="tabs">
+    <a class="<%= status === '' ? 'active' : '' %>" href="/admin/orders">全部</a>
+    <a class="<%= status === 'paid' ? 'active' : '' %>" href="/admin/orders?status=paid">已付款</a>
+    <a class="<%= status === 'shipped' ? 'active' : '' %>" href="/admin/orders?status=shipped">已发货</a>
+    <a class="<%= status === 'completed' ? 'active' : '' %>" href="/admin/orders?status=completed">已完成</a>
+    <a class="<%= status === 'cancelled' ? 'active' : '' %>" href="/admin/orders?status=cancelled">已取消</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>订单列表</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>订单号</th><th>顾客</th><th>下单时间</th><th>件数</th><th>金额</th><th>支付方式</th><th>状态</th><th style="width:150px">操作</th></tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(function (o) { %>
+            <tr>
+              <td><a href="/admin/orders/<%= o.id %>"><%= o.order_no %></a></td>
+              <td><a href="/admin/customers/<%= o.user_id %>"><%= o.username %></a></td>
+              <td><%= o.created_at %></td>
+              <td><%= o.item_count %></td>
+              <td><b>¥<%= Number(o.total).toFixed(2) %></b></td>
+              <td><%= o.payment_method %></td>
+              <td><span class="tag <%= o.status %>"><%= statusText[o.status] %></span></td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn sm ghost" href="/admin/orders/<%= o.id %>">详情</a>
+                  <% if (o.status === 'paid') { %>
+                    <form method="post" action="/admin/orders/<%= o.id %>/status">
+                      <input type="hidden" name="status" value="shipped">
+                      <input type="hidden" name="back" value="/admin/orders">
+                      <button class="btn sm" type="submit">发货</button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!orders.length) { %>
+            <tr><td colspan="8" style="text-align:center;color:var(--gray);padding:30px">没有符合条件的订单</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

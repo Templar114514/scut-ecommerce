@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <p style="color:var(--gray);font-size:13px;margin:0 0 12px">
+    <a href="/admin/orders">订单管理</a> / <%= order.order_no %>
+  </p>
+  <h2 class="page-title">订单详情</h2>
+
+  <div class="card">
+    <div class="card-title">
+      <span>订单 <%= order.order_no %></span>
+      <span class="tag <%= order.status %>"><%= statusText[order.status] %></span>
+    </div>
+    <div style="line-height:2">
+      <div>下单时间：<%= order.created_at %></div>
+      <div>顾客：<a href="/admin/customers/<%= order.user_id %>"><%= order.username %></a>（<%= order.email %>）</div>
+      <div>收货人：<%= order.receiver %> &nbsp;&nbsp; 电话：<%= order.phone %></div>
+      <div>收货地址：<%= order.address %></div>
+      <div>支付方式：<%= order.payment_method %></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>商品明细</span></div>
+    <table class="table">
+      <thead><tr><th>商品名称</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>
+      <tbody>
+        <% items.forEach(function (i) { %>
+          <tr>
+            <td><%= i.product_name %></td>
+            <td>¥<%= Number(i.price).toFixed(2) %></td>
+            <td><%= i.quantity %></td>
+            <td>¥<%= (i.price * i.quantity).toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot><tr><td colspan="3" style="text-align:right">订单总额</td><td>¥<%= Number(order.total).toFixed(2) %></td></tr></tfoot>
+    </table>
+  </div>
+
+  <!-- 订单状态操作 -->
+  <div class="card">
+    <div class="card-title"><span>订单状态处理</span></div>
+    <div class="btn-row">
+      <% if (order.status === 'paid') { %>
+        <form method="post" action="/admin/orders/<%= order.id %>/status">
+          <input type="hidden" name="status" value="shipped">
+          <input type="hidden" name="back" value="/admin/orders/<%= order.id %>">
+          <button class="btn" type="submit">标记为已发货（并邮件通知顾客）</button>
+        </form>
+      <% } %>
+      <% if (order.status !== 'cancelled' && order.status !== 'completed') { %>
+        <form method="post" action="/admin/orders/<%= order.id %>/status"
+              onsubmit="return confirm('确定取消该订单吗？')">
+          <input type="hidden" name="status" value="cancelled">
+          <input type="hidden" name="back" value="/admin/orders/<%= order.id %>">
+          <button class="btn gray" type="submit">取消订单</button>
+        </form>
+      <% } %>
+      <a class="btn ghost" href="/admin/orders">返回列表</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

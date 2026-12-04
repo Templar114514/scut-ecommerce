@@ -1,0 +1,15 @@
+<%- include('../../partials/header') %>
+
+<!-- 销售后台二级导航 -->
+<div style="background:#fff;border-bottom:1px solid var(--line)">
+  <div class="container" style="padding:0 16px">
+    <div class="tabs" style="margin:0;padding:10px 0">
+      <a class="<%= current === 'dashboard' ? 'active' : '' %>" href="/admin">📊 销售看板</a>
+      <a class="<%= current === 'products' ? 'active' : '' %>" href="/admin/products">📦 商品管理</a>
+      <a class="<%= current === 'orders' ? 'active' : '' %>" href="/admin/orders">🧾 订单管理</a>
+      <a class="<%= current === 'customers' ? 'active' : '' %>" href="/admin/customers">👥 客户管理</a>
+      <a class="<%= current === 'logs' ? 'active' : '' %>" href="/admin/logs">📝 行为日志</a>
+      <a class="<%= current === 'mail' ? 'active' : '' %>" href="/admin/mail">✉️ 邮件发件箱</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+# ============================================================
+#  Render 平台一键部署配置（Blueprint）
+#  使用方法：把本项目推送到 GitHub/Gitee 后，在 Render 控制台
+#           选择 New + Blueprint，指向本仓库即可自动部署
+# ============================================================
+services:
+  - type: web
+    name: scut-ecommerce
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node src/server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "18"
+      - key: NODE_ENV
+        value: production
+      # 会话密钥由平台随机生成
+      - key: SESSION_SECRET
+        generateValue: true
+      # SQLite 数据库文件位置
+      - key: DB_FILE
+        value: /opt/render/project/src/data/shop.db
+      # 站点地址，部署成功后改成实际域名（用于邮件中的链接）
+      - key: SITE_URL
+        sync: false
+      # —— 邮件服务（可选，配置后订单确认邮件会真实发送）——
+      # - key: SMTP_HOST
+      #   sync: false
+      # - key: SMTP_PORT
+      #   value: "465"
+      # - key: SMTP_SECURE
+      #   value: "true"
+      # - key: SMTP_USER
+      #   sync: false
+      # - key: SMTP_PASS
+      #   sync: false
+      # - key: MAIL_FROM
+      #   sync: false
+    # 如需持久化数据（免费版不赠送磁盘，付费版可选），取消下面注释：
+    # disk:
+    #   name: data
+    #   mountPath: /opt/render/project/src/data
+    #   sizeGB: 1

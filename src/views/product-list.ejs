@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title"><%= title %>（共 <%= total %> 件商品）</h2>
+
+  <!-- 搜索与筛选栏 -->
+  <div class="filter-bar">
+    <form class="search" method="get" action="/products">
+      <input type="text" name="q" value="<%= keyword %>" placeholder="搜索商品名称、分类或描述…">
+      <input type="hidden" name="category" value="<%= category %>">
+      <input type="hidden" name="sort" value="<%= sort %>">
+      <button class="btn" type="submit">搜索</button>
+    </form>
+
+    <div class="chips">
+      <a class="chip <%= category === '' ? 'active' : '' %>" href="/products?q=<%= encodeURIComponent(keyword) %>">全部分类</a>
+      <% categories.forEach(function (c) { %>
+        <a class="chip <%= category === c ? 'active' : '' %>"
+           href="/products?q=<%= encodeURIComponent(keyword) %>&category=<%= encodeURIComponent(c) %>"><%= c %></a>
+      <% }) %>
+    </div>
+
+    <select style="width:140px" onchange="location.href='/products?q=<%= encodeURIComponent(keyword) %>&category=<%= encodeURIComponent(category) %>&sort=' + this.value">
+      <option value="default" <%= sort === 'default' ? 'selected' : '' %>>综合排序</option>
+      <option value="sales" <%= sort === 'sales' ? 'selected' : '' %>>销量优先</option>
+      <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>价格从低到高</option>
+      <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>价格从高到低</option>
+    </select>
+  </div>
+
+  <!-- 商品列表 -->
+  <% if (!products.length) { %>
+    <div class="card empty">
+      <div class="icon">🔍</div>
+      <p>没有找到符合条件的商品，换个关键词试试吧。</p>
+      <a class="btn ghost" href="/products">查看全部商品</a>
+    </div>
+  <% } else { %>
+    <div class="grid">
+      <% products.forEach(function (p) { %>
+        <div class="product">
+          <a href="/products/<%= p.id %>"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="<%= p.name %>"></a>
+          <div class="info">
+            <div class="cat"><%= p.category %></div>
+            <div class="name"><a href="/products/<%= p.id %>"><%= p.name %></a></div>
+            <div class="price">¥<%= p.price.toFixed(2) %><small> / 件</small></div>
+            <div class="foot">
+              <span class="sold">已售 <%= p.sales_count %> · 库存 <%= p.stock %></span>
+              <a class="btn sm" href="/products/<%= p.id %>">查看详情</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- 分页 -->
+    <% if (totalPages > 1) { %>
+      <div class="pager">
+        <% for (var i = 1; i <= totalPages; i++) { %>
+          <% if (i === page) { %>
+            <span class="current"><%= i %></span>
+          <% } else { %>
+            <a href="/products?q=<%= encodeURIComponent(keyword) %>&category=<%= encodeURIComponent(category) %>&sort=<%= sort %>&page=<%= i %>"><%= i %></a>
+          <% } %>
+        <% } %>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

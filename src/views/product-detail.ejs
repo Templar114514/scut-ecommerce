@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <p style="color:var(--gray);font-size:13px;margin:0 0 12px">
+    <a href="/products">全部商品</a> / <a href="/products?category=<%= encodeURIComponent(product.category) %>"><%= product.category %></a> / <%= product.name %>
+  </p>
+
+  <div class="card">
+    <div class="detail-layout">
+      <!-- 商品图片 -->
+      <div>
+        <img class="detail-img" src="<%= product.image || '/img/placeholder.svg' %>" alt="<%= product.name %>">
+      </div>
+
+      <!-- 商品信息 + 购买操作 -->
+      <div>
+        <h2 style="margin:0 0 6px"><%= product.name %></h2>
+        <div class="detail-meta">
+          分类：<%= product.category %> &nbsp;|&nbsp;
+          库存：<%= product.stock %> 件 &nbsp;|&nbsp;
+          累计销量：<%= product.sales_count %> 件
+        </div>
+        <div class="detail-price">¥<%= product.price.toFixed(2) %></div>
+
+        <form method="post" action="/cart/add" class="btn-row" style="margin:18px 0">
+          <input type="hidden" name="product_id" value="<%= product.id %>">
+          <label style="margin:0">数量</label>
+          <input class="qty-input" type="number" name="quantity" value="1" min="1" max="<%= product.stock %>">
+          <button class="btn" type="submit">加入购物车</button>
+          <a class="btn ghost" href="/products">继续选购</a>
+        </form>
+
+        <div class="detail-desc">
+          <b>商品描述</b><br>
+          <%= product.description %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相关商品 -->
+  <% if (related.length) { %>
+    <div class="card">
+      <div class="card-title">同类商品推荐</div>
+      <div class="grid">
+        <% related.forEach(function (p) { %>
+          <div class="product">
+            <a href="/products/<%= p.id %>"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="<%= p.name %>"></a>
+            <div class="info">
+              <div class="cat"><%= p.category %></div>
+              <div class="name"><a href="/products/<%= p.id %>"><%= p.name %></a></div>
+              <div class="price">¥<%= p.price.toFixed(2) %></div>
+              <div class="foot"><span class="sold">库存 <%= p.stock %></span>
+                <a class="btn sm" href="/products/<%= p.id %>">查看</a></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#eceff1"/>
+  <circle cx="240" cy="150" r="44" fill="none" stroke="#b0bec5" stroke-width="6"/>
+  <path d="M196 150a44 44 0 0 1 88 0" fill="#cfd8dc"/>
+  <circle cx="240" cy="150" r="16" fill="#b0bec5"/>
+  <text x="240" y="240" font-family="Microsoft YaHei,Arial" font-size="18" fill="#90a4ae" text-anchor="middle">暂无图片</text>
+</svg>

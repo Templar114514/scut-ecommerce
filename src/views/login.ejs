@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="auth-wrap">
+    <div class="card">
+      <div class="auth-title">
+        <h2>账号登录</h2>
+        <p>登录后可购物下单、查看订单状态</p>
+      </div>
+
+      <% if (msg) { %><div class="alert info"><%= msg %></div><% } %>
+      <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="form-group">
+          <label for="username">用户名 / 邮箱</label>
+          <input type="text" id="username" name="username" value="<%= form.username || '' %>" placeholder="请输入用户名或注册邮箱" required>
+        </div>
+        <div class="form-group">
+          <label for="password">密码</label>
+          <input type="password" id="password" name="password" placeholder="请输入密码" required>
+        </div>
+        <button class="btn block" type="submit">登录</button>
+      </form>
+
+      <div class="auth-foot">还没有账号？<a href="/register">立即注册</a></div>
+    </div>
+
+    <!-- 演示账号提示（方便测试与答辩） -->
+    <div class="card" style="font-size:13px;color:#666">
+      <b style="color:#333">测试账号</b><br>
+      顾客：<code>alice / user123</code>（或 <code>bob / user123</code>）<br>
+      销售管理员：<code>admin / admin123</code>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

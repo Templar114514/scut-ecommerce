@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">商品目录管理</h2>
+
+  <div class="filter-bar">
+    <form class="search" method="get" action="/admin/products">
+      <input type="text" name="q" value="<%= keyword %>" placeholder="按名称/分类搜索商品…">
+      <button class="btn" type="submit">搜索</button>
+    </form>
+    <a class="btn" href="/admin/products/new">+ 新增商品</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>商品列表（共 <%= total %> 件）</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th style="width:70px">ID</th><th>商品名称</th><th>分类</th><th>价格</th><th>库存</th><th>销量</th><th>状态</th><th style="width:170px">操作</th></tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function (p) { %>
+            <tr>
+              <td><%= p.id %></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <img src="<%= p.image || '/img/placeholder.svg' %>" style="width:44px;height:34px;object-fit:cover;border-radius:4px">
+                  <span><%= p.name %></span>
+                </div>
+              </td>
+              <td><%= p.category %></td>
+              <td>¥<%= Number(p.price).toFixed(2) %></td>
+              <td><%= p.stock %></td>
+              <td><%= p.sales_count %></td>
+              <td>
+                <% if (p.on_sale) { %><span class="tag ok">在售</span><% } else { %><span class="tag cancelled">已下架</span><% } %>
+              </td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn sm ghost" href="/admin/products/<%= p.id %>/edit">编辑</a>
+                  <a class="btn sm ghost" href="/products/<%= p.id %>" target="_blank">预览</a>
+                  <form method="post" action="/admin/products/<%= p.id %>/delete"
+                        onsubmit="return confirm('确定要删除商品「<%= p.name %>」吗？该操作不可恢复。')">
+                    <button class="btn sm" type="submit">删除</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!products.length) { %>
+            <tr><td colspan="8" style="text-align:center;color:var(--gray);padding:30px">没有找到商品</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

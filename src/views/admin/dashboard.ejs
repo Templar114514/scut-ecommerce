@@ -1,0 +1,152 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h2 class="page-title">销售看板</h2>
+
+  <!-- 核心指标 -->
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="label">累计销售额</div>
+      <div class="value">¥<%= Number(summary.total_sales).toFixed(2) %></div>
+    </div>
+    <div class="stat" style="border-left-color:#e67e22">
+      <div class="label">有效订单数</div>
+      <div class="value"><%= summary.total_orders %> <small>笔</small></div>
+    </div>
+    <div class="stat" style="border-left-color:#2980b9">
+      <div class="label">商品总数</div>
+      <div class="value"><%= summary.total_products %> <small>件</small></div>
+    </div>
+    <div class="stat" style="border-left-color:#8e44ad">
+      <div class="label">注册顾客数</div>
+      <div class="value"><%= summary.total_customers %> <small>人</small></div>
+    </div>
+    <div class="stat" style="border-left-color:#16a085">
+      <div class="label">待发货订单</div>
+      <div class="value"><%= summary.pending_ship %> <small>笔</small></div>
+    </div>
+    <div class="stat" style="border-left-color:#c0392b">
+      <div class="label">缺货商品</div>
+      <div class="value"><%= summary.out_of_stock %> <small>件</small></div>
+    </div>
+  </div>
+
+  <!-- 销售趋势图（服务端生成 SVG） -->
+  <div class="card">
+    <div class="card-title">
+      <span>近 12 个月销售趋势</span>
+      <span style="font-weight:normal;font-size:13px;color:var(--gray)">单位：元</span>
+    </div>
+    <% if (!bars.length) { %>
+      <div class="empty">暂无销售数据</div>
+    <% } else { %>
+      <svg class="chart" viewBox="0 0 <%= chart.w %> <%= chart.h %>" preserveAspectRatio="xMidYMid meet">
+        <!-- 网格与刻度 -->
+        <% for (var g = 0; g <= 4; g++) { %>
+          <line class="axis" x1="<%= chart.padL %>" y1="<%= chart.h - chart.padB - g * (chart.h - chart.padB - 16) / 4 %>"
+                x2="<%= chart.w - 12 %>" y2="<%= chart.h - chart.padB - g * (chart.h - chart.padB - 16) / 4 %>"></line>
+          <text class="lbl" x="<%= chart.padL - 6 %>" y="<%= chart.h - chart.padB - g * (chart.h - chart.padB - 16) / 4 + 3 %>" text-anchor="end"><%= (chart.maxSales * g / 4).toFixed(0) %></text>
+        <% } %>
+        <line class="axis" x1="<%= chart.padL %>" y1="<%= chart.h - chart.padB %>" x2="<%= chart.w - 12 %>" y2="<%= chart.h - chart.padB %>"></line>
+        <!-- 柱状 -->
+        <% bars.forEach(function (b) { %>
+          <rect class="bar" x="<%= b.x %>" y="<%= b.y %>" width="<%= b.w %>" height="<%= b.h %>" rx="3">
+            <title><%= b.label %>：¥<%= b.sales %>（<%= b.orders %> 笔）</title>
+          </rect>
+          <text class="lbl" x="<%= b.x + b.w / 2 %>" y="<%= chart.h - chart.padB + 14 %>" text-anchor="middle"><%= b.label %></text>
+        <% }) %>
+      </svg>
+    <% } %>
+  </div>
+
+  <div class="form-row" style="align-items:flex-start;gap:18px">
+    <!-- 分类销售占比 -->
+    <div class="card" style="flex:1;min-width:320px">
+      <div class="card-title">分类销售占比</div>
+      <% if (!categoryBars.length) { %>
+        <div class="empty">暂无数据</div>
+      <% } else { %>
+        <% categoryBars.forEach(function (c) { %>
+          <div class="bar-row">
+            <span class="label"><%= c.name %></span>
+            <span class="bar-track"><span class="bar-fill" style="width:<%= c.percent %>%"></span></span>
+            <span class="value">¥<%= c.sales %>（<%= c.percent %>%）</span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- 订单状态分布 -->
+    <div class="card" style="flex:1;min-width:320px">
+      <div class="card-title">订单状态分布</div>
+      <% if (!statusDist.length) { %>
+        <div class="empty">暂无数据</div>
+      <% } else { %>
+        <% var totalOrders = statusDist.reduce(function (s, x) { return s + x.c; }, 0) || 1; %>
+        <% statusDist.forEach(function (s) { %>
+          <div class="bar-row">
+            <span class="label"><span class="tag <%= s.status %>"><%= statusText[s.status] %></span></span>
+            <span class="bar-track"><span class="bar-fill" style="width:<%= (s.c / totalOrders * 100).toFixed(1) %>%"></span></span>
+            <span class="value"><%= s.c %> 笔（<%= (s.c / totalOrders * 100).toFixed(1) %>%）</span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- 热销商品 -->
+  <div class="card">
+    <div class="card-title"><span>热销商品 TOP 10</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>排名</th><th>商品名称</th><th>分类</th><th>单价</th><th>本期销量</th><th>累计销量</th><th>当前库存</th></tr></thead>
+        <tbody>
+          <% topProducts.forEach(function (p, i) { %>
+            <tr>
+              <td><b><%= i + 1 %></b></td>
+              <td><%= p.name %></td>
+              <td><%= p.category %></td>
+              <td>¥<%= Number(p.price).toFixed(2) %></td>
+              <td><b><%= p.sold_qty %></b></td>
+              <td><%= p.sales_count %></td>
+              <td><%= p.stock %></td>
+            </tr>
+          <% }) %>
+          <% if (!topProducts.length) { %>
+            <tr><td colspan="7" style="text-align:center;color:var(--gray);padding:24px">暂无销售数据</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 最近订单 -->
+  <div class="card">
+    <div class="card-title">
+      <span>最近订单</span>
+      <a href="/admin/orders" style="font-size:13px;font-weight:normal">全部订单 →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>订单号</th><th>顾客</th><th>下单时间</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <% recentOrders.forEach(function (o) { %>
+            <tr>
+              <td><a href="/admin/orders/<%= o.id %>"><%= o.order_no %></a></td>
+              <td><%= o.username %></td>
+              <td><%= o.created_at %></td>
+              <td><b>¥<%= Number(o.total).toFixed(2) %></b></td>
+              <td><span class="tag <%= o.status %>"><%= statusText[o.status] %></span></td>
+              <td><a class="btn sm ghost" href="/admin/orders/<%= o.id %>">处理</a></td>
+            </tr>
+          <% }) %>
+          <% if (!recentOrders.length) { %>
+            <tr><td colspan="6" style="text-align:center;color:var(--gray);padding:24px">暂无订单</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <p style="color:var(--gray);font-size:13px;margin:0 0 12px">
+    <a href="/admin/products">商品管理</a> / <%= title %>
+  </p>
+  <h2 class="page-title"><%= title %></h2>
+
+  <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+  <div class="card" style="max-width:760px">
+    <form method="post" action="/admin/products/save" enctype="multipart/form-data">
+      <input type="hidden" name="id" value="<%= product.id || '' %>">
+
+      <div class="form-group">
+        <label for="name">商品名称 <span style="color:var(--primary)">*</span></label>
+        <input type="text" id="name" name="name" value="<%= product.name || '' %>" placeholder="例如：华为 MateBook 14 笔记本" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="category">商品分类 <span style="color:var(--primary)">*</span></label>
+          <input type="text" id="category" name="category" value="<%= product.category || '' %>"
+                 list="category-list" placeholder="例如：数码电子" required>
+          <datalist id="category-list">
+            <% categories.forEach(function (c) { %><option value="<%= c %>"><% }) %>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label for="price">销售价格（元） <span style="color:var(--primary)">*</span></label>
+          <input type="number" id="price" name="price" value="<%= product.price %>" step="0.01" min="0" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="stock">库存数量 <span style="color:var(--primary)">*</span></label>
+          <input type="number" id="stock" name="stock" value="<%= product.stock %>" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="on_sale">上架状态</label>
+          <select id="on_sale" name="on_sale">
+            <option value="1" <%= product.on_sale ? 'selected' : '' %>>上架销售</option>
+            <option value="0" <%= !product.on_sale ? 'selected' : '' %>>下架隐藏</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">商品描述</label>
+        <textarea id="description" name="description" placeholder="简单介绍商品的规格、卖点…"><%= product.description || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="image">商品图片</label>
+        <div style="display:flex;gap:14px;align-items:center">
+          <img id="preview" src="<%= product.image || '/img/placeholder.svg' %>"
+               style="width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">
+          <div style="flex:1">
+            <input type="file" id="image_file" name="image_file" accept="image/*" onchange="previewFile(this)">
+            <p class="hint">支持 jpg / png / gif，文件不超过 2MB。</p>
+            <input type="text" id="image" name="image" value="<%= product.image || '' %>"
+                   placeholder="或直接填写图片路径 / 图片网址" oninput="document.getElementById('preview').src = this.value || '/img/placeholder.svg'">
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" type="submit">保存</button>
+        <a class="btn gray" href="/admin/products">取消</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // 上传图片本地预览
+  function previewFile(input) {
+    if (input.files && input.files[0]) {
+      document.getElementById('preview').src = URL.createObjectURL(input.files[0]);
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>
