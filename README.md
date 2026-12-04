@@ -4,7 +4,7 @@
 >
 > **学号**：202430451387　　**姓名**：施沛然　　**班级**：计科二班
 > **代码托管地址**：https://github.com/Templar114514/scut-ecommerce
-> **部署在线网站**：https://scut-ecommerce.vercel.app （以 Vercel 控制台实际分配的地址为准）
+> **部署在线网站**：https://scut-ecommerce-2333.vercel.app （Vercel 上项目名 `scut-ecommerce` 已被占用，故追加 `2333` 后缀）
 
 ---
 

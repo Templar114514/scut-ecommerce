@@ -54,7 +54,7 @@ git push -u origin main
 | Key | Value | 说明 |
 | --- | ----- | ---- |
 | `SESSION_SECRET` | 一段随机长字符串（如 `openssl rand -hex 32` 的结果） | 会话签名密钥，必填 |
-| `SITE_URL` | `https://scut-ecommerce.vercel.app` | 邮件正文中的站点链接，改成实际域名 |
+| `SITE_URL` | `https://scut-ecommerce-2333.vercel.app` | 邮件正文中的站点链接，改成实际域名 |
 | `NODE_ENV` | `production` | 生产模式（关闭访问日志） |
 
 保存后需要 **Redeploy** 一次，环境变量才会生效。
@@ -86,8 +86,8 @@ Ready! Deployment complete
 
 ### 步骤 5：验证部署
 
-浏览器访问 `https://scut-ecommerce.vercel.app`（若 `scut-ecommerce` 这个项目名已被占用，
-平台会分配 `https://scut-ecommerce-xxxx.vercel.app` 形式的地址，以控制台显示的为准），
+浏览器访问 `https://scut-ecommerce-2333.vercel.app`（Vercel 上项目名 `scut-ecommerce` 已被占用，
+因此创建时在末尾追加了 `2333`，访问域名随之变为 `scut-ecommerce-2333.vercel.app`），
 用 `admin / admin123` 登录后台，使用 `alice / user123` 登录顾客端完成一次下单，
 再到 `/admin/mail` 查看订单确认邮件。
 
