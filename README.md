@@ -4,7 +4,7 @@
 >
 > **学号**：202430451387　　**姓名**：施沛然　　**班级**：计科二班
 > **代码托管地址**：https://github.com/Templar114514/scut-ecommerce
-> **部署在线网站**：https://scut-ecommerce.onrender.com （以 Render 控制台实际分配的地址为准）
+> **部署在线网站**：https://scut-ecommerce.vercel.app （以 Vercel 控制台实际分配的地址为准）
 
 ---
 
@@ -19,7 +19,8 @@
 
 - 零编译依赖：所有依赖均为纯 JavaScript 或 WebAssembly，`npm install` 在任何服务器上一次成功；
 - 零外部 CDN：样式表、图表、占位图全部本地化，内网 / 离线环境同样正常显示；
-- 数据持久化：SQLite 单文件数据库，便于备份与迁移。
+- 数据持久化：SQLite 单文件数据库，便于备份与迁移；部署到无持久磁盘的 Serverless 平台时，
+  冷启动会自动重新灌入种子数据，保证站点始终可演示。
 
 ## 二、技术选型
 
@@ -76,8 +77,11 @@ npm run screenshot    # 自动走通下单流程并生成截图到 docs/screensh
 
 ```
 scut-ecommerce/
+├── api/
+│   └── index.js               # Vercel Serverless 函数入口：直接导出 Express 应用
 ├── src/
-│   ├── server.js              # 服务入口：装配中间件与路由、启动 HTTP 服务
+│   ├── app.js                 # Express 应用装配：中间件、路由、错误处理（供本地与 Serverless 共用）
+│   ├── server.js              # 服务入口：监听端口启动 HTTP 服务（本地 / 自建服务器）
 │   ├── config.js              # 全局配置（端口、会话、数据库路径、SMTP），支持环境变量覆盖
 │   ├── db/
 │   │   ├── driver.js          # SQLite 驱动适配层（统一参数绑定、失效锁清理、退出释放）
@@ -118,10 +122,10 @@ scut-ecommerce/
 │   ├── run-all.js             # 一键启停服务的测试入口
 │   └── screenshot.js          # 浏览器端功能测试截图脚本
 ├── docs/
-│   ├── DEPLOY.md              # 部署详解（Render / Railway / 云服务器 Docker）
+│   ├── DEPLOY.md              # 部署详解（Vercel / Docker 自建）
 │   └── screenshots/           # 功能测试截图（报告用）
 ├── Dockerfile                 # 容器镜像定义
-├── render.yaml                # Render 平台一键部署（Blueprint）配置
+├── vercel.json                # Vercel 平台部署配置（Serverless 函数与路由改写）
 ├── Procfile                   # 平台进程声明
 ├── .env.example               # 环境变量示例
 └── package.json
@@ -150,18 +154,20 @@ scut-ecommerce/
 
 ## 八、在线部署
 
-详见 [`docs/DEPLOY.md`](docs/DEPLOY.md)，提供 Render（免费、推荐）、Railway、国内云服务器 Docker 三种方案。
+详见 [`docs/DEPLOY.md`](docs/DEPLOY.md)，提供 Vercel（免费、推荐）与 Docker 自建服务器两种方案。
 
-### Render 免费实例的两个限制（务必了解）
+### Vercel Hobby 免费方案的两个限制（务必了解）
 
-1. **出站 SMTP 端口被封锁**：Render 免费实例自 2025-09-26 起封锁出站 **25 / 465 / 587** 端口（付费实例仅封锁 25），
-   且封锁方式是静默丢包。因此免费实例上**不要配置 `SMTP_*` 环境变量**——系统会运行在
-   「离线发件箱」模式：订单确认邮件写入 `mail_outbox` 表，在后台 `/admin/mail` 中查看，下单流程不受影响。
-   若需真实发信，请升级付费实例、改用 HTTPS 邮件 API（Resend / SendGrid 等），或部署到自己的云服务器。
-2. **免费实例会休眠**：15 分钟无访问后实例自动休眠，下次访问需等待约 1 分钟完成冷启动才返回页面。
-   课堂演示前建议提前访问一次把实例唤醒。
+1. **没有持久磁盘**：Vercel 的 Serverless 运行时只提供临时文件系统，函数实例回收或重新部署后
+   `data/shop.db` 会丢失。本项目已做处理——**冷启动时检测到数据库为空会自动重新写入种子数据**
+   （商品、演示账号、历史订单等），因此站点随时打开都有完整可演示的数据。
+   课堂演示中现场新建的订单，在实例回收后不会保留；如需长期保存业务数据，可改用
+   Vercel Blob / KV 存放数据库快照，或按 `docs/DEPLOY.md` 的 Docker 方案自建带持久磁盘的服务器。
+2. **冷启动有延迟**：函数长时间未被访问会被回收，下次访问需要重新初始化运行时（约 1 秒）。
+   课堂演示前建议提前访问一次把函数唤醒。
 
-> 免费实例文件系统是临时的，每次重新部署都会重置 `data/shop.db` 并重新写入种子数据。
+> 邮件发送：未配置 `SMTP_*` 环境变量时，系统运行在「离线发件箱」模式——订单确认邮件写入
+> `mail_outbox` 表，可在后台 `/admin/mail` 中查看，下单流程不受影响；这是免费方案下推荐的做法。
 
 ## 九、参考文献
 
@@ -171,5 +177,5 @@ scut-ecommerce/
 4. node-sqlite3-wasm：<https://github.com/waqasjar/node-sqlite3-wasm>
 5. Nodemailer 文档：<https://nodemailer.com/>
 6. express-session 文档：<https://github.com/expressjs/session>
-7. Render 部署文档：<https://render.com/docs>
+7. Vercel 部署文档：<https://vercel.com/docs>
 8. 《Web 应用程序开发》课程讲义

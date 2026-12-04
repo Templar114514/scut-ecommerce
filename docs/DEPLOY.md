@@ -1,15 +1,23 @@
 # 在线部署详解
 
-本项目为标准 Node.js 应用，部署时不需要任何编译工具链，
-下面给出三种方案：**Render（免费，推荐）**、**Railway**、**国内云服务器 + Docker**。
+本项目为标准 Node.js 应用，部署时不需要任何编译工具链。
+下面给出两种方案：**Vercel（免费、免绑卡，推荐）** 与 **云服务器 + Docker（数据持久、国内访问最快）**。
+
+> 为什么不再用 Render / Railway：这两个平台的免费方案都需要先绑定信用卡（Render 会做
+> $29 预授权、Railway 需要绑定支付方式），没有信用卡就无法开通。Vercel 的 Hobby 免费方案
+> 注册即可用，全程不需要绑定任何支付方式。
 
 ---
 
-## 方案一：Render（免费，推荐，适合课程演示）
+## 方案一：Vercel Hobby（免费、免绑卡，推荐，适合课程演示）
 
-Render 提供免费 Web 服务，支持从 GitHub / Gitee 仓库直接构建部署。
+Vercel Hobby 免费方案提供：每月 100 GB 流量、100 万次函数调用、自动 HTTPS、
+`*.vercel.app` 免费域名，**注册即可使用，无需绑定信用卡**。
 
-### 步骤 1：把代码推送到代码托管平台
+站点以 **Serverless 函数** 方式运行：`api/index.js` 导出 Express 应用，
+`vercel.json` 把所有请求改写到该函数，静态资源（CSS / 图片）由 Vercel CDN 直接分发。
+
+### 步骤 1：把代码推送到 GitHub
 
 ```bash
 cd ecommerce-site
@@ -17,123 +25,108 @@ git init
 git add .
 git commit -m "feat: 电子商务网站初始版本"
 git branch -M main
-git remote add origin https://gitee.com/<你的用户名>/scut-ecommerce.git
+git remote add origin https://github.com/<你的用户名>/scut-ecommerce.git
 git push -u origin main
 ```
 
 > 推送前请确认 `README.md` 顶部的 **学号、姓名、班级** 已填写（实验要求）。
 
-### 步骤 2：在 Render 创建 Blueprint
+### 步骤 2：在 Vercel 导入仓库
 
-1. 打开 <https://render.com>，使用 GitHub / Gitee 账号登录；
-2. 点击 **New + → Blueprint**；
-3. 选择刚才推送的仓库，Render 会自动读取仓库根目录下的 `render.yaml`；
-4. 在表单中填写：
+1. 打开 <https://vercel.com>，使用 **GitHub 账号**登录（也可直接用邮箱注册）；
+2. 首页点击 **Add New… → Project**；
+3. 选择刚才推送的 `scut-ecommerce` 仓库，点击 **Import**；
+4. 在项目设置页确认：
 
    | 字段 | 填写内容 |
    | ---- | -------- |
-   | Name | `scut-ecommerce` |
-   | Region | `Singapore`（离国内网络较近） |
-   | Instance Type | `Free` |
-   | `SITE_URL` | 先留空，部署成功后再填实际域名 |
+   | Framework Preset | `Other` |
+   | Root Directory | 仓库根目录（留空即可） |
+   | Build Command | 留空（`vercel.json` 中已用 `installCommand` 指定依赖安装命令） |
+   | Output Directory | 留空 |
 
-5. 点击 **Apply**。
+5. 点击 **Deploy**。
 
-### 步骤 3：查看构建日志
+### 步骤 3：配置环境变量
 
-Render 会依次执行：
-
-```
-==> Build Command
-$ npm install --omit=dev --no-audit --no-fund
-==> Deploy
-Web Service connected
-```
-
-首次启动时，服务检测到数据库为空，会自动写入种子数据（4 个用户、12 个商品、8 笔历史订单），
-因此打开网页就能看到完整的商品列表与统计报表。
-
-### 步骤 4：配置环境变量
-
-在 Render 控制台的 **Environment** 页面添加：
+在项目的 **Settings → Environment Variables** 中添加：
 
 | Key | Value | 说明 |
 | --- | ----- | ---- |
-| `SITE_URL` | `https://scut-ecommerce.onrender.com` | 邮件正文中的站点链接（改成实际域名） |
-| `SESSION_SECRET` | 平台已自动生成 | 会话密钥，Blueprint 中 `generateValue: true` |
-| `DB_FILE` | `/opt/render/project/src/data/shop.db` | 业务数据库路径 |
+| `SESSION_SECRET` | 一段随机长字符串（如 `openssl rand -hex 32` 的结果） | 会话签名密钥，必填 |
+| `SITE_URL` | `https://scut-ecommerce.vercel.app` | 邮件正文中的站点链接，改成实际域名 |
+| `NODE_ENV` | `production` | 生产模式（关闭访问日志） |
 
-> `SITE_URL` 与 `SESSION_SECRET` 在 Blueprint 中已声明（`SESSION_SECRET` 由平台随机生成），
-> 只有 `SITE_URL` 需要部署成功后手动填一次。
+保存后需要 **Redeploy** 一次，环境变量才会生效。
 
-### 关于邮件发送的重要限制（务必阅读）
+> 数据库与上传目录不用手动配置：程序检测到 Vercel 环境（`VERCEL=1`）后，
+> 会自动把 SQLite 数据库放到 `/tmp/data/`、上传图片放到 `/tmp/uploads/`。
 
-**Render 免费实例会封锁出站 SMTP 端口 25、465、587**（2025-09-26 起全区域生效；
-付费实例只封锁 25）。封锁方式是**静默丢包**，因此：
+### 步骤 4：查看构建日志
 
-- 配置了 `SMTP_*` 环境变量后，邮件**不会**真正发出去，请求会一直等到超时；
-- 本项目为此做了两点处理：
-  1. nodemailer 显式设置了 10 秒连接超时（`src/services/mailer.js`），失败会快速暴露；
-  2. 发送失败时自动把邮件写入 `mail_outbox` 表并标记为 `failed: ...`，
-     **下单流程本身不受影响**，后台 `/admin/mail` 仍能看到邮件内容。
+Vercel 会依次执行：
 
-因此在 Render 免费实例上，**请不要配置 `SMTP_*` 环境变量**，
-让系统运行在「离线发件箱」模式即可 —— 下单后到 `/admin/mail` 查看订单确认邮件，
-功能演示完全正常。
+```
+Installing dependencies...
+npm install --omit=dev --no-audit --no-fund
+✓ Compiled api/index.js
+Ready! Deployment complete
+```
 
-若确实需要真实邮件，有三条路：
+函数首次启动时会检测到数据库为空，**自动写入种子数据**（4 个用户、12 个商品、8 笔历史订单），
+因此打开网页就能看到完整的商品列表与统计报表。
 
-1. **升级到 Render 付费实例**（`plan: starter` 等），此时 465 / 587 端口可用，
-   只需在 Environment 中补上 `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` /
-   `SMTP_USER` / `SMTP_PASS` / `MAIL_FROM`；
-2. **改用 HTTPS 邮件 API**（Resend / SendGrid / Postmark / Brevo 等，走 443 端口，任何套餐都不受限），
-   需要改写 `src/services/mailer.js` 中的 transporter 创建逻辑；
-3. **部署到自己的云服务器**（见方案三），此时 SMTP 端口不受平台限制，
-   按方案三配置 `.env` 即可真实发信。
+如果日志提示找不到 EJS 视图或 `schema.sql`，说明函数打包时漏掉了这些文件——
+`vercel.json` 中 `functions.api/index.js.includeFiles` 已包含
+`src/views/**` 与 `src/db/schema.sql`，如平台调整了规则需按提示补充。
 
 ### 步骤 5：验证部署
 
-浏览器访问 `https://scut-ecommerce.onrender.com`（若 `scut-ecommerce` 这个服务名已被占用，
-平台会分配 `https://scut-ecommerce-xxxx.onrender.com` 形式的地址，以控制台显示的为准），
+浏览器访问 `https://scut-ecommerce.vercel.app`（若 `scut-ecommerce` 这个项目名已被占用，
+平台会分配 `https://scut-ecommerce-xxxx.vercel.app` 形式的地址，以控制台显示的为准），
 用 `admin / admin123` 登录后台，使用 `alice / user123` 登录顾客端完成一次下单，
 再到 `/admin/mail` 查看订单确认邮件。
 
-> **免费实例的休眠机制**：Render 免费实例在 15 分钟无访问后会休眠，
-> 下次访问需要等待约 1 分钟完成冷启动才会返回页面。
-> 课堂演示前最好提前访问一次把实例唤醒。
+### 关于免费方案的两个限制（务必了解）
 
-### 关于数据持久化（重要）
+1. **没有持久磁盘**：Vercel 的 Serverless 运行时只提供临时文件系统，函数实例被回收或
+   重新部署后，`/tmp/data/shop.db` 会丢失。本项目已做处理——**冷启动时检测到数据库为空
+   会自动重新写入种子数据**，站点随时打开都有完整可演示的数据。
+   课堂演示中现场新建的订单在实例回收后不会保留；若需长期保存业务数据，见文末「数据持久化的进一步方案」。
+2. **冷启动有延迟**：函数长时间未被访问会被回收，下次访问需要重新初始化运行时（约 1 秒）。
+   课堂演示前建议提前访问一次把函数唤醒。
 
-Render 免费版的文件系统是**临时的**，每次重新部署都会重置 `data/shop.db`。
-两种应对方式：
+> 另：Hobby 方案仅允许个人非商业用途，课程实验项目符合该要求。
 
-1. **接受重置**（课程演示足够）：每次部署后自动重新写入种子数据；
-2. **挂载持久化磁盘**（付费版）：在 `render.yaml` 中取消 `disk` 段落的注释，
-   并把 `DB_FILE` 指向挂载路径：
-   ```yaml
-   disk:
-     name: data
-     mountPath: /opt/render/project/src/data
-     sizeGB: 1
-   ```
+### 关于邮件发送
+
+未配置 `SMTP_*` 环境变量时，系统运行在「离线发件箱」模式——订单确认邮件写入 `mail_outbox` 表，
+可在后台 `/admin/mail` 中查看，**下单流程不受影响**。这是免费方案下推荐的做法。
+
+若确实需要真实邮件，有三条路：
+
+1. 改用 **HTTPS 邮件 API**（Resend / SendGrid / Postmark / Brevo 等，走 443 端口，任何套餐都不受限），
+   需要改写 `src/services/mailer.js` 中的 transporter 创建逻辑；
+2. 部署到自己的云服务器（见方案二），此时 SMTP 端口不受平台限制；
+3. 升级到 Vercel 的付费方案后按平台出站端口策略配置 `SMTP_*` 环境变量。
+
+### 数据持久化的进一步方案（可选）
+
+若希望订单等业务数据长期保留，可在 Vercel 上接入 **Blob 存储**（Hobby 方案免费赠送 1 GB，
+同样免绑卡）：
+
+1. 项目 **Storage** 页签 → **Create Database** → 选 **Blob** → 复制生成的 `BLOB_READ_WRITE_TOKEN`；
+2. 在 `src/db/` 下新增快照模块：程序启动时若本地数据库为空，则从 Blob 下载最近一次快照恢复；
+   每次写库后延迟几秒把数据库文件重新上传覆盖；
+3. 把 `BLOB_READ_WRITE_TOKEN` 加入环境变量并重新部署。
+
+课程演示一般不需要这一步，本项目默认采用「冷启动自动灌种子数据」的方案。
 
 ---
 
-## 方案二：Railway
+## 方案二：云服务器 + Docker（国内访问最快、数据持久）
 
-1. 打开 <https://railway.app>，用 GitHub 账号登录；
-2. **New Project → Deploy from GitHub Repo**，选择本项目仓库；
-3. Railway 检测到 `Procfile` 后自动使用 `web: node src/server.js` 启动；
-4. 在 **Variables** 中添加 `SESSION_SECRET`（必填）与 `SITE_URL`；
-5. 点击 **Settings → Generate Domain**，得到形如 `xxx.up.railway.app` 的公网地址。
-
-> Railway 的免费额度已调整，若提示超出额度可改用方案一或方案三。
-
----
-
-## 方案三：云服务器 + Docker（国内访问最快）
-
-适用于有阿里云 / 腾讯云 ECS 主机的同学。
+适用于有阿里云 / 腾讯云 ECS 主机的同学，数据库与上传图片都落在自己的磁盘上，长期不丢。
 
 ### 步骤 1：安装 Docker
 

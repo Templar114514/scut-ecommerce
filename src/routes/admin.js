@@ -8,6 +8,7 @@ const fs = require('fs');
 const multer = require('multer');
 const bcrypt = require('bcryptjs');
 const { db, helpers } = require('../db');
+const config = require('../config');
 const { requireAdmin } = require('../middleware/auth');
 const { STATUS_TEXT } = require('../services/order');
 const { sendMail, orderMailTemplate } = require('../services/mailer');
@@ -20,7 +21,7 @@ router.use(requireAdmin);
 /* ------------------------------------------------------------------ *
  *  上传图片处理（multer）
  * ------------------------------------------------------------------ */
-const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
+const uploadDir = config.uploadDir;
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({

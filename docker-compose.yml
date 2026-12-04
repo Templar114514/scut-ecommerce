@@ -1,0 +1,22 @@
+# ============================================================
+#  电子商务网站 —— docker compose 一键编排
+#  用法：docker compose up -d
+#  数据目录与上传图片目录挂载到宿主机，容器重建后数据不丢失
+# ============================================================
+services:
+  web:
+    build: .
+    image: scut-ecommerce:1.0
+    container_name: scut-ecommerce
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      SITE_NAME: SCUT 网上商城
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:-please-change-this-to-a-long-random-string}
+    volumes:
+      - ./data:/opt/app/data
+      - ./public/uploads:/opt/app/public/uploads
+    restart: always
