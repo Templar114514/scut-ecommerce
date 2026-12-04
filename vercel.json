@@ -12,10 +12,7 @@
     "api/index.js": {
       "maxDuration": 30,
       "memory": 1024,
-      "includeFiles": [
-        "src/views/**",
-        "src/db/schema.sql"
-      ]
+      "includeFiles": "{src/views/**,src/db/schema.sql,public/**,node_modules/node-sqlite3-wasm/dist/*.wasm}"
     }
   }
 }

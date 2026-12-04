@@ -76,9 +76,13 @@ Ready! Deployment complete
 函数首次启动时会检测到数据库为空，**自动写入种子数据**（4 个用户、12 个商品、8 笔历史订单），
 因此打开网页就能看到完整的商品列表与统计报表。
 
-如果日志提示找不到 EJS 视图或 `schema.sql`，说明函数打包时漏掉了这些文件——
-`vercel.json` 中 `functions.api/index.js.includeFiles` 已包含
-`src/views/**` 与 `src/db/schema.sql`，如平台调整了规则需按提示补充。
+如果日志提示找不到 EJS 视图、`schema.sql` 或 `node-sqlite3-wasm.wasm`，
+说明函数打包时漏掉了这些文件——`vercel.json` 中
+`functions.api/index.js.includeFiles` 已包含 `src/views/**`、`src/db/schema.sql`、
+`public/**` 与 `node_modules/node-sqlite3-wasm/dist/*.wasm`。
+
+> 注意：`includeFiles` 必须是**字符串**（平台按 JSON Schema 校验，写成数组会报
+> `should be string`），多个通配符用花括号合并成一个字符串即可。
 
 ### 步骤 5：验证部署
 
