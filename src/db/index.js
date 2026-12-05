@@ -37,7 +37,7 @@ function transaction(fn) {
 }
 
 // 执行建表脚本
-const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+const schema = fs.readFileSync(config.schemaFile, 'utf8');
 db.exec(schema);
 
 /** 判断数据库中是否已有用户（用于判断是否需要初始化种子数据） */

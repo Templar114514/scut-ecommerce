@@ -4,11 +4,36 @@
  */
 require('dotenv').config();
 
+const fs = require('fs');
 const path = require('path');
 
-// 数据根目录：Serverless 平台（Vercel）只允许写入 /tmp，其余平台写项目目录
+/**
+ * 定位运行期需要的源码根目录。
+ *
+ * 源码原样打包时（本地、Vercel），__dirname 就在 src/ 下面，直接用 __dirname 拼路径没问题；
+ * 但 Netlify 等平台会先用打包器把源码内联进函数包，此时 __dirname 变成函数包的输出目录，
+ * 再用 __dirname 拼路径就找不到 EJS 视图与静态资源了。
+ * 因此从 __dirname 与 process.cwd() 逐级向上查找含有 src/views 的目录。
+ */
+function findRootDir() {
+  const isRoot = (dir) => fs.existsSync(path.join(dir, 'src', 'views'));
+  for (const start of [__dirname, process.cwd()]) {
+    let dir = path.resolve(start);
+    for (let i = 0; i < 8; i++) {
+      if (isRoot(dir)) return dir;
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  }
+  return path.join(__dirname, '..');
+}
+
+const rootDir = findRootDir();
+
+// 数据根目录：Serverless 平台（Vercel / Netlify）只允许写入 /tmp，其余平台写项目目录
 const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const dataRoot = process.env.DATA_ROOT || (isServerless ? '/tmp' : path.join(__dirname, '..'));
+const dataRoot = process.env.DATA_ROOT || (isServerless ? '/tmp' : rootDir);
 
 const config = {
   // 服务端口，Vercel 等平台会通过 PORT 环境变量注入
@@ -17,6 +42,12 @@ const config = {
 
   // 是否运行在 Serverless（无持久磁盘）环境中
   serverless: isServerless,
+
+  // 运行期目录：打包器可能改写 __dirname，这里统一以定位到的源码根目录为准
+  rootDir: rootDir,
+  viewsDir: path.join(rootDir, 'src', 'views'),
+  publicDir: path.join(rootDir, 'public'),
+  schemaFile: path.join(rootDir, 'src', 'db', 'schema.sql'),
 
   // 会话密钥：生产环境务必通过环境变量指定，避免泄露
   sessionSecret: process.env.SESSION_SECRET || 'scut-ecommerce-dev-secret-change-me',
@@ -29,7 +60,12 @@ const config = {
 
   // 上传图片目录：本地放 public/uploads，Serverless 平台放临时目录
   uploadDir: process.env.UPLOAD_DIR
-    || (isServerless ? '/tmp/uploads' : path.join(__dirname, '..', 'public', 'uploads')),
+    || (isServerless ? path.join(dataRoot, 'uploads') : path.join(rootDir, 'public', 'uploads')),
+
+  // 种子商品图片目录：Serverless 平台的函数包是只读的，不能往 public/ 里写，
+  // 故改放临时目录，再由应用通过 /img/seed 路由提供访问
+  seedImgDir: process.env.SEED_IMG_DIR
+    || (isServerless ? path.join(dataRoot, 'seed-img') : path.join(rootDir, 'public', 'img', 'seed')),
 
   // 站点信息
   siteName: process.env.SITE_NAME || 'SCUT 网上商城',

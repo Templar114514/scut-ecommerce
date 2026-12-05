@@ -4,7 +4,11 @@
 >
 > **学号**：202430451387　　**姓名**：施沛然　　**班级**：计科二班
 > **代码托管地址**：https://github.com/Templar114514/scut-ecommerce
-> **部署在线网站**：https://scut-ecommerce-2333.vercel.app （Vercel 上项目名 `scut-ecommerce` 已被占用，故追加 `2333` 后缀）
+> **部署在线网站**：
+> - Netlify（免费、免绑卡、**国内可访问**，演示主站）：`https://scut-ecommerce.netlify.app`
+> - Vercel Hobby（免费、免绑卡，备用）：`https://scut-ecommerce-2333.vercel.app`
+>   （Vercel 上项目名 `scut-ecommerce` 已被占用，故追加 `2333` 后缀；
+>   `*.vercel.app` 在国内部分网络下被阻断，打不开时请用上面的 Netlify 主站）
 
 ---
 
@@ -79,6 +83,9 @@ npm run screenshot    # 自动走通下单流程并生成截图到 docs/screensh
 scut-ecommerce/
 ├── api/
 │   └── index.js               # Vercel Serverless 函数入口：直接导出 Express 应用
+├── netlify/
+│   └── functions/
+│       └── api.js             # Netlify Functions 函数入口：直接导出 Express 应用
 ├── src/
 │   ├── app.js                 # Express 应用装配：中间件、路由、错误处理（供本地与 Serverless 共用）
 │   ├── server.js              # 服务入口：监听端口启动 HTTP 服务（本地 / 自建服务器）
@@ -122,10 +129,11 @@ scut-ecommerce/
 │   ├── run-all.js             # 一键启停服务的测试入口
 │   └── screenshot.js          # 浏览器端功能测试截图脚本
 ├── docs/
-│   ├── DEPLOY.md              # 部署详解（Vercel / Docker 自建）
+│   ├── DEPLOY.md              # 部署详解（Netlify / Vercel / Docker 自建）
 │   └── screenshots/           # 功能测试截图（报告用）
 ├── Dockerfile                 # 容器镜像定义
 ├── vercel.json                # Vercel 平台部署配置（Serverless 函数与路由改写）
+├── netlify.toml               # Netlify 平台部署配置（函数目录、附带文件、路由重写）
 ├── Procfile                   # 平台进程声明
 ├── .env.example               # 环境变量示例
 └── package.json
@@ -154,15 +162,27 @@ scut-ecommerce/
 
 ## 八、在线部署
 
-详见 [`docs/DEPLOY.md`](docs/DEPLOY.md)，提供 Vercel（免费、推荐）与 Docker 自建服务器两种方案。
+详见 [`docs/DEPLOY.md`](docs/DEPLOY.md)，提供三种方案：
 
-### Vercel Hobby 免费方案的两个限制（务必了解）
+| 方案 | 地址 | 费用 | 特点 |
+| ---- | ---- | ---- | ---- |
+| **Netlify**（推荐，演示主站） | `https://scut-ecommerce.netlify.app` | 免费、免绑卡 | `*.netlify.app` 在国内可正常访问 |
+| **Vercel Hobby**（备用） | `https://scut-ecommerce-2333.vercel.app` | 免费、免绑卡 | `*.vercel.app` 在国内部分网络下被阻断 |
+| **Docker 自建** | 服务器 IP / 自有域名 | 服务器费用 | 数据持久、国内访问最快 |
 
-1. **没有持久磁盘**：Vercel 的 Serverless 运行时只提供临时文件系统，函数实例回收或重新部署后
+> **为什么多部署一份 Netlify**：实测本机所在网络对 `*.vercel.app` 存在 DNS 污染与
+> TLS SNI 阻断（解析结果被指向无关 IP，直连真实 IP 也会被 RST 重置），
+> 而 `*.netlify.app` 可以正常访问。为了保证课堂现场演示时用国内网络也能打开，
+> 项目同时提供 Netlify 部署配置（`netlify.toml` + `netlify/functions/api.js`），
+> 两份部署共用同一份 `src/app.js` 应用代码。
+
+### 免费 Serverless 方案的两个限制（务必了解）
+
+1. **没有持久磁盘**：Vercel / Netlify 的函数运行时只提供临时文件系统，函数实例回收或重新部署后
    `data/shop.db` 会丢失。本项目已做处理——**冷启动时检测到数据库为空会自动重新写入种子数据**
    （商品、演示账号、历史订单等），因此站点随时打开都有完整可演示的数据。
    课堂演示中现场新建的订单，在实例回收后不会保留；如需长期保存业务数据，可改用
-   Vercel Blob / KV 存放数据库快照，或按 `docs/DEPLOY.md` 的 Docker 方案自建带持久磁盘的服务器。
+   对象存储 / KV 存放数据库快照，或按 `docs/DEPLOY.md` 的 Docker 方案自建带持久磁盘的服务器。
 2. **冷启动有延迟**：函数长时间未被访问会被回收，下次访问需要重新初始化运行时（约 1 秒）。
    课堂演示前建议提前访问一次把函数唤醒。
 

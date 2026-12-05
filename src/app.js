@@ -5,7 +5,6 @@
  *   - 本地 / 自建服务器：node src/server.js 由 server.js 监听端口
  *   - Vercel 等 Serverless 平台：api/index.js 直接导出本模块，由平台调用
  */
-const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
@@ -30,14 +29,18 @@ app.set('trust proxy', true);
 
 // 视图引擎与模板目录
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', config.viewsDir);
 
 // 解析请求体
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// 种子数据的商品图：Serverless 平台上生成在临时目录，单独挂载一次
+fs.mkdirSync(config.seedImgDir, { recursive: true });
+app.use('/img/seed', express.static(config.seedImgDir));
+
 // 静态资源（css、图片、种子数据里的商品图等）
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(config.publicDir));
 
 // 商家后台上传的商品图片
 // 本地放在 public/uploads（已包含在上面的静态目录中），Serverless 平台放在临时目录，

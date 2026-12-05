@@ -9,9 +9,10 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const { db, transaction } = require('./index');
+const config = require('../config');
 
 /* ---------------- 商品图片（生成 SVG 占位图，离线可用） ---------------- */
-const IMG_DIR = path.join(__dirname, '..', '..', 'public', 'img', 'seed');
+const IMG_DIR = config.seedImgDir;
 
 /** 生成一张带渐变背景和商品名的 SVG 图片 */
 function makeSvg(file, color1, color2, label, sub) {

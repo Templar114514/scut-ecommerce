@@ -1,0 +1,44 @@
+# Netlify 平台部署配置（免费方案，无需绑定信用卡）
+#
+# 部署方式：打开 app.netlify.com → Add new site → Import an existing project
+#           选择本仓库，框架预设选 "None"，其余按本文件自动生效。
+#
+# 为什么还要这份配置：
+#   1. Netlify 的函数运行在只读文件系统里，只有 /tmp 可写，
+#      程序检测到 Serverless 环境后会自动把数据库与上传目录放到 /tmp，
+#      并在冷启动时自动写入种子数据；
+#   2. EJS 视图、建表脚本、静态资源与 WASM 二进制都是运行时才读取的，
+#      打包器追踪不到，必须用 included_files 显式带上。
+
+[build]
+  command = "npm install --omit=dev --no-audit --no-fund"
+  publish = "public"
+
+[build.environment]
+  NODE_ENV = "production"
+  # 函数运行时与构建环境统一使用 Node 22
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  # 用 nft 打包器而不是默认的 esbuild：
+  #   1. esbuild 会把所有依赖内联进一个文件，而 node-sqlite3-wasm 是运行时
+  #      用 __dirname 去读同目录下的 .wasm 文件，内联后 __dirname 变成函数包的
+  #      输出目录，就找不到二进制了；nft 按原目录结构打包，__dirname 语义与本地一致。
+  #   2. 旧版 zisi 打包器会忽略下面的 included_files，导致 EJS 视图、
+  #      schema.sql 与静态资源全部缺失；只有 nft 会应用 included_files。
+  node_bundler = "nft"
+  included_files = [
+    "src/views/**",
+    "src/db/schema.sql",
+    "public/**",
+    "node_modules/node-sqlite3-wasm/dist/*.wasm"
+  ]
+
+# 站点所有请求交给 Express 函数处理
+# （Netlify 先匹配静态文件，命中的直接返回，未命中的才走这条重写）
+# :splat 把原始路径转发给函数，Express 才能按 req.path 正确路由
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
